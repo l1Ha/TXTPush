@@ -21,6 +21,21 @@ def _word_count(text: str) -> int:
     return len(re.sub(r"\s+", "", text or ""))
 
 
+def _smart_quotes(text: str) -> str:
+    """把成对的 ASCII 直引号转成中文弯引号（逐段配对；落单者按顺序处理，不跨段）。"""
+    if '"' not in text:
+        return text
+    out: List[str] = []
+    opening = True
+    for ch in text:
+        if ch == '"':
+            out.append("“" if opening else "”")
+            opening = not opening
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def _md_to_paragraphs(md_text: str) -> List[str]:
     """将 Markdown 转换为段落列表，去除 Markdown 标题语法。"""
     lines = md_text.splitlines()
@@ -31,12 +46,12 @@ def _md_to_paragraphs(md_text: str) -> List[str]:
         line = line.strip()
         if not line:
             if buf:
-                paras.append(" ".join(buf))
+                paras.append(_smart_quotes(" ".join(buf)))
                 buf = []
             continue
         if line.startswith("#"):
             if buf:
-                paras.append(" ".join(buf))
+                paras.append(_smart_quotes(" ".join(buf)))
                 buf = []
             continue
         if line.startswith("---") or line.startswith("***"):
@@ -44,7 +59,7 @@ def _md_to_paragraphs(md_text: str) -> List[str]:
         buf.append(line)
 
     if buf:
-        paras.append(" ".join(buf))
+        paras.append(_smart_quotes(" ".join(buf)))
     return paras
 
 

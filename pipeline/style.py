@@ -265,9 +265,19 @@ def paragraph_stats(text: str) -> Dict[str, Any]:
     }
 
 
+def count_quote_styles(text: str) -> Dict[str, int]:
+    """统计正文引号风格，供「混用引号」提醒使用。"""
+    return {
+        "curly": sum(text.count(ch) for ch in "“”「」"),
+        "straight": text.count('"'),
+    }
+
+
 def dialogue_ratio(text: str) -> float:
     body = re.sub(r"^#.*$", "", text or "", flags=re.M)
-    quoted = re.findall(r"[“「]([^”」]*)[”」]", body)
+    quoted = re.findall(r"[“「]([^”」\n]*)[”」]", body)
+    # 兼容直引号（ASCII "）成对书写的正文，例如：「"你给医院，还是给她？"」
+    quoted += re.findall(r'"([^"\n]*)"', body)
     d = sum(_prose_len(x) for x in quoted)
     total = _prose_len(body)
     return round(d / total, 3) if total else 0.0
@@ -402,6 +412,7 @@ def analyze_text(text: str) -> Dict[str, Any]:
         "tic_words": count_tic_words(text),
         "top_ngrams": top_ngrams(text),
         "end_markers": find_end_markers(text),
+        "quote_styles": count_quote_styles(text),
     }
 
 
@@ -468,6 +479,10 @@ def analyze_project(proj: Any, chapter: Optional[int] = None) -> Dict[str, Any]:
         "words": total_words,
         "total_words": total_words,
         "dialogue_ratio": round(dlg_words / total_words, 3) if total_words else 0.0,
+        "quote_styles": {
+            "curly": sum(c.get("quote_styles", {}).get("curly", 0) for c in chapters),
+            "straight": sum(c.get("quote_styles", {}).get("straight", 0) for c in chapters),
+        },
         "sentences": {
             "count": total_sent,
             "avg": round(sum(c["sentences"]["avg"] * c["sentences"]["count"] for c in chapters)
@@ -652,6 +667,9 @@ def format_report(res: Dict[str, Any], max_items: int = 12) -> str:
             p["over_300"], VERY_LONG_PARAGRAPH))
     if res["dialogue_ratio"] < 0.15 and res["form"] == "short":
         lines.append("  · 对白偏少：短篇可用对话承担冲突，但别让对话解释设定。")
+    qs = res.get("quote_styles") or {}
+    if qs.get("curly") and qs.get("straight"):
+        lines.append("  · 引号风格不统一：正文同时出现“”与直引号，选定一种全篇统一。")
     if not (cliches or templates or dups or openings):
         lines.append("  · 指标干净。剩下的交给审校与朗读：读出声，删掉读不顺的字。")
     return "\n".join(lines)

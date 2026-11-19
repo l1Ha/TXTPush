@@ -1,0 +1,28 @@
+{
+  "title": "保质期",
+  "genre": "科幻",
+  "keywords": [
+    "算力配给",
+    "记忆保质期",
+    "数字复原",
+    "回声服务",
+    "社区管家",
+    "两难"
+  ],
+  "premise": "算力按人口配给，对话记忆有保质期：想记住一个人，得按分钟交租。一线算力管家要在活人的诊断与死人的回声之间排队。",
+  "target_chapters": 1,
+  "words_per_chapter": 7000,
+  "pov": "第三人称有限",
+  "tone": "冷白、克制、具体；数字与器物落地；思辨不裁决；对白推进；结尾向读者提问",
+  "audience": "大众读者",
+  "extra": "",
+  "asset_prefix": "",
+  "chapters_mode": "fixed",
+  "min_chapters": 5,
+  "max_chapters": 12,
+  "work_type": "short",
+  "kb_modules": [
+    "09-短篇写作",
+    "10-题材模块/科幻"
+  ]
+}
