@@ -1,0 +1,27 @@
+{
+  "title": "等霜",
+  "genre": "都市现实",
+  "keywords": [
+    "霜冻",
+    "荔枝",
+    "冰酒",
+    "电商爆单",
+    "折枝",
+    "乡村"
+  ],
+  "premise": "一场霜冻冻伤全村的荔枝，也冻出了全城最火的一瓶酒：网店一夜九百倍，厂里四十八小时内必须发货，缺口要全村折枝补。折一枝，果今年卖六块，明年少挂四成。",
+  "target_chapters": 1,
+  "words_per_chapter": 9500,
+  "pov": "第三人称有限（陈秀荷）",
+  "tone": "克制、白描、具体；数字落地；不煽情不点题；结尾问读者",
+  "audience": "大众读者",
+  "extra": "",
+  "asset_prefix": "",
+  "chapters_mode": "fixed",
+  "min_chapters": 5,
+  "max_chapters": 12,
+  "work_type": "short",
+  "kb_modules": [
+    "09-短篇写作"
+  ]
+}

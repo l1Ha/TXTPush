@@ -9,3 +9,6 @@ projects/*/release_build/
 
 # 章节备份（审校修订产生）
 projects/*/chapters/*.bak
+
+# 评审调试原始返回（可随时重建）
+projects/*/reviews/_debug_raw.json
