@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最后一栏 - TxtPush 在线阅读</title>
+<style>
+:root {
+    --bg-primary: #f8fafc;
+    --bg-card: #ffffff;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --border-color: #e2e8f0;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --sidebar-bg: #f1f5f9;
+}
+[data-theme="dark"] {
+    --bg-primary: #0f172a;
+    --bg-card: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --border-color: #334155;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --sidebar-bg: #111827;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.85;
+    transition: background-color 0.2s, color 0.2s;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+#sidebar {
+    width: 320px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    flex-shrink: 0;
+}
+.sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+.sidebar-header h2 {
+    font-size: 1.15em;
+    font-weight: 700;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sidebar-meta {
+    font-size: 0.85em;
+    color: var(--text-secondary);
+}
+.chapter-list {
+    overflow-y: auto;
+    flex: 1;
+    list-style: none;
+}
+.chapter-item {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: background 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.chapter-item:hover {
+    background: rgba(0,0,0,0.04);
+}
+.chapter-item.active {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+}
+.chapter-item .ch-words {
+    font-size: 0.8em;
+    opacity: 0.75;
+}
+#main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.topbar {
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+}
+.controls button {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.88em;
+    margin-left: 8px;
+    transition: 0.15s;
+}
+.controls button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+#content-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 40px 10%;
+    display: flex;
+    justify-content: center;
+}
+.content-wrapper {
+    max-width: 780px;
+    width: 100%;
+}
+.article-header {
+    text-align: center;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+.article-header h1 {
+    font-size: 1.85em;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.article-meta {
+    font-size: 0.9em;
+    color: var(--text-secondary);
+}
+.article-body p {
+    text-indent: 2em;
+    margin-bottom: 1.4em;
+    font-size: 1.1em;
+    text-align: justify;
+}
+.intro-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--accent);
+    padding: 24px;
+    border-radius: 8px;
+    margin-bottom: 40px;
+}
+.nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+.nav-btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 0.95em;
+}
+.nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+@media (max-width: 768px) {
+    body { flex-direction: column; }
+    #sidebar { width: 100%; height: 200px; }
+    #content-container { padding: 20px 5%; }
+}
+</style>
+</head>
+<body>
+<div id="sidebar">
+    <div class="sidebar-header">
+        <h2 title="最后一栏">最后一栏</h2>
+        <div class="sidebar-meta">作者：TxtPush AI Writer · 1 章 / 6825 字</div>
+    </div>
+    <ul class="chapter-list" id="chapterList"></ul>
+</div>
+<div id="main">
+    <div class="topbar">
+        <span id="currentChLabel">扉页与作品简介</span>
+        <div class="controls">
+            <button onclick="changeFontSize(-1)">A-</button>
+            <button onclick="changeFontSize(1)">A+</button>
+            <button onclick="toggleTheme()" id="themeBtn">🌓 切换暗色</button>
+        </div>
+    </div>
+    <div id="content-container">
+        <div class="content-wrapper" id="articleWrapper"></div>
+    </div>
+</div>
+
+<script>
+const book = {"title": "最后一栏", "author": "TxtPush AI Writer", "description": "高二女生孟晓写的一首反复念叨『睡觉』的诗登上了省级刊物，编辑评语是『语言质朴，情感真实，有生活质感』。她的语文老师周雅琴认出这句话——她退过孟晓另外三张写得更好的稿子，理由是『太苦了』『写点积极点的』。全网追问那个写诗的孩子为什么困到只能写睡觉，周雅琴在教研会上把三张退稿和那首录用诗并排放在桌上，问了审稿单上没人问的那一栏。", "total_words": 6825, "chapters": [{"index": 1, "title": "最后一栏", "words": 6825, "paragraphs": ["> 本文为虚构小说，人物、学校、刊物、金额与情节均为文学创作。所涉教育评价、期刊审稿与稿酬内容为小说化处理，不构成任何教学、出版或法律建议。AI 辅助创作声明：本文由 AI 辅助生成。", "十二月二十号，周一，高二（5）班班会课。", "孟晓把一本薄薄的书放在讲台上。灰蓝色的封面，右下角印着“2026 年 12 月”，封面上三个字：渡口文学。", "全班没人说话。她翻开第十七页，把书举起来一点，让后排也看得见。", "“《睡》。孟晓。”", "她念了。", "“我睡了／在第三节课／我睡了／在回家的路上／我睡了／我把作业写完／我睡了／我不知道几点了／我睡了。”", "念完，她合上书。", "教室里有人小声说：这什么啊。", "后排一个男生举手：老师，这是你布置的作业吗。", "周雅琴坐在最后一排靠窗的位置，手里转着半支粉笔。她停下来，说：不是。这是她自己写的。", "学生问：那为什么要念这个。", "周雅琴说：因为它印出来了。", "孟晓把书放在讲台上，没有回座位，站在那里，两只手垂着。", "前排一个女生忽然说：老师，这不就是我吗。", "她说完自己也笑了，笑到一半就停了，把头低下去。", "课代表收作业的时候小声跟孟晓说：你这写的是什么呀。", "孟晓说：睡觉。", "放学以后，孟晓在走廊上等周雅琴。", "“老师。”她说，“我写的时候没想给你们看。”", "周雅琴说：我知道。", "“你怎么知道。”", "“你上次跟我说过，你写东西都在写完作业以后。”", "孟晓点点头，说：“那天我写到十二点五十。”", "周雅琴没接话。孟晓说：“我怕老师说我不务正业。我就没说。”", "那天晚上，学校的行政群里在转一个链接。一个读书账号转了那条消息，转评两千三百多条。有人夸这是真诗，有人说这也叫诗，还有人说别扒人家孩子，她还要高考。", "第二天早上，教导主任把周雅琴叫到办公室。", "“孟晓那篇，学校要报。”主任说，“省里刊的稿子，我们区里一个学校出了两篇，别的学校一家都没有。”", "周雅琴说：她写了一首。", "主任说：材料我来写。稿费的事你也问一下，别让人说我们学校不发稿费。", "“还要什么。”", "“要一张照片。她在样刊前的。”", "周雅琴说：我问。", "当天她问了。孟晓在电话里说：老师，我不拍。", "“学校发个喜报，挺好的。”", "孟晓说：那我写的东西就变成学校的了。", "“本来就是你写的。”", "“那上面印着学校的名字。”孟晓说，“我投的时候他们让我填学校，我填了。现在我知道了，填了就有人来要。”", "周雅琴在电话这头没说话。孟晓说：老师，我可以不拍吗。", "她说：可以不拍。", "挂了电话，她在便签上写：照片，不拍。喜报，发。", "发不发，她没想好。", "喜报最后还是发了。教导处自己排的版，红底黑字，写“我校孟晓同学诗歌作品在省级刊物《渡口文学》发表”，贴在教学楼一楼的公示栏上。配图是样刊第十七页的照片——不是孟晓在样刊前的照片，是那页纸的照片，谁也看不出作者是谁。", "周雅琴从公示栏前走过去的时候，脚步慢了半拍。", "孟晓的稿子是怎么投出去的，她后来才知道。是十月，校刊的征稿启事贴在图书馆门口，白纸黑字，诗歌版常年征稿。孟晓照着上面的地址写，装进信封，在邮局买的邮资，八毛钱。信封上她写了自己的名字、年级、学校。表上还填了一栏：作者简介，请注明学校和班级。", "那一栏她填得很认真，填了两行。", "周雅琴后来把孟晓那半年的作息，替她算了一遍。", "住校生，六点半起床铃，六点四十起，刷牙洗脸十分钟，七点到操场早读。上午四节，7:50 到 11:50。下午四节，2:00 到 5:40。晚自习 6:30 到 9:20。回宿舍路上十分钟，9:40 到。10:10 宿管查寝，10:20 熄灯断电。", "从 10:20 到 0:20，她有一张折叠小桌，一盏充电台灯。", "作业写到 0:10。诗从 0:20 写到 0:50。0:50 睡，6:40 起。", "五个小时五十分钟。", "周雅琴把这个数写在自己备课本的空白处，写完看了一会儿。", "她自己：六点五十到校，电瓶车十八分钟。晚自习结束查完宿舍九点五十，回家改作业改到十二点，睡前再看半小时教材，五点四十起。", "五个小时四十分。", "她比孟晓少睡了十分钟。她在这件事上没有任何立场。", "孟晓的账不止睡眠。孟晓的数学从高一下学期开始掉，掉到班上四十一名，倒数。她妈妈郑秋在超市理货，一个月两千八，把晚班换成了白班，就为了晚上八点能在家。孟晓的爸爸孟成在工地上开塔吊，一年到头在朋友圈发天，发的最多的一句是“回家吃饭”。家里还有孟晓的姐姐孟欣，高三，住校，一学期补课费六千二。", "孟晓的补课是周六全天。数学一对一，一次一百五，两次三百。二十周，六千。补课班在小区门口的二楼，门口有一张桌子，登记表按名字排，一行一个人，后面是日期和钱。孟晓的名字在第十七行。", "孟晓在课堂上睡过两次。", "第一次是历史课，老师点名，她没醒。前排同学用胳膊肘顶了她一下，她在椅子上坐直，眼睛睁着，头一点一点往下栽。老师没叫她，下课后把她叫到走廊，问：昨晚几点睡的。", "孟晓说：两点多。", "老师问：作业写到几点。", "孟晓说：一点。", "老师没再说别的，说：回去睡吧。", "第二次是周雅琴自己的课。孟晓趴在课本上，脸上压出一道红印，印在颧骨上，起来以后还在。周雅琴走过去，用粉笔敲了两下桌子。孟晓坐直，把课本翻到下一页。", "周雅琴问：你困。", "孟晓说：不困。", "“你脸上有印子。”", "孟晓用手背蹭了蹭脸，说：老师，这个能不能别跟别人说。", "周雅琴说：不跟别人说。", "后来她在备课本上写过：孟晓，课堂睡觉两次。第一次在历史课，第二次在语文课。她当时没有在表上记“睡眠”两个字，她记的是“上课状态”。", "两栏都填了。没有一栏是问“你昨晚几点睡”。", "周雅琴去过一次孟晓家。开家长会那天，她在楼道里闻到一股油烟味。孟晓开门，手里拿着锅铲，围裙上印着一朵花，洗不掉了。", "郑秋说：老师，坐。", "周雅琴说：孟晓数学掉了，你们知道吗。", "郑秋说：知道。补课呢。", "“补了多少钱。”", "“一学期六千。”", "周雅琴没再问。她问的时候，心里有一笔账在替她算：这个数，是她三个月课时费的补贴。", "那天她问孟晓：你为什么写作文总交不上。", "孟晓低头，说：老师，我写不出来。", "“你作文一向好。”", "“作文我能编。”", "周雅琴一时没接上话。", "学生手册上有一栏“本学期表现”，班主任那一栏签字。孟晓那一栏写着：作息不规律，课堂偶有趴桌，已提醒两次。", "已提醒两次。", "周雅琴在这六个字上看了很久。签字的不是她，她是语文老师。她想起自己在备课本上写的那两行：上课状态，课堂睡觉两次。", "她后来才明白，孟晓给她看过三张。", "第一张是 2025 年 11 月。写父亲。写工地上那台塔吊，写塔吊司机一年里有两百多天在二十米高的地方。写父亲在手机上把“回家吃饭”这四个字打反过两次，因为他戴着手套。", "周雅琴看完说：这个不好发表，太苦了。", "孟晓问：哪里苦。", "周雅琴说：现在这类东西发不出去。", "第二张是 12 月。写母亲的围裙。那条围裙上印着一朵掉了色的花，围裙的带子在后腰打结，母亲一年四季都系在同一个位置，打结的位置已经磨出毛边。", "周雅琴看完，把纸放在桌上，说：老师帮你改改，改积极点。", "她真的改了。她用红笔，把“掉色的花”改成“迎春花”，把“磨出毛边”改成“磨出了光泽”。改完她让孟晓誊一遍，说：这样投出去，能发。", "孟晓誊了。誊的时候笔握得很紧，写到“迎春花”三个字，笔尖顿了一下，纸洇了一个小点。", "中间还有一次，是她自己的问题。", "一月，孟晓问：老师，如果我写开心一点的，是不是就能发了。", "周雅琴说：是。", "孟晓说：那我写。", "她写了一首写运动会的。全班同学都在终点线等她一个人，她跑过去的时候，风把接力棒吹到了跑道上。写完她交给周雅琴，说：这篇够积极了吧。", "周雅琴看完说：写得挺好。她把稿子寄出去，寄到《渡口文学》，回音是两个月以后，一封退稿信。", "理由写着：题材较常见，与同类稿件重复度较高，建议改写视角后再投。", "孟晓把退稿信折了四折，放进书包。她没有再写。", "那天周雅琴给她补了一课《现代诗》的审稿常识。她把编辑部寄给作者的样表翻出来给她看，一栏一栏念：作品类别、字数、是否涉及敏感内容、编辑意见、备注。", "孟晓问：老师，“是否涉及敏感内容”这一栏，是审什么。", "周雅琴说：审会不会出事。", "“那'编辑意见'呢。”", "“审好不好。”", "孟晓想了一会儿，说：那“备注”呢。", "周雅琴说：随便写。", "第三张是今年 3 月。写补课班的灯。四十个人，四十盏灯，最后一排有一个不写，在抠桌角。", "周雅琴这次没有改。她说：学校不能发这种东西。", "孟晓问：为什么。", "周雅琴说：没有为什么。", "“老师，你说没有为什么。”", "“就是不能发。”", "那以后，孟晓不给她看诗了。", "直到十二月的那首《睡》。", "周雅琴把三张退稿从教案里翻出来。纸有点软了，其中一张的角上有半块橡皮擦过的印子。", "她看着那三张，再看着样刊上那首《睡》。三张退稿里，有父亲的手套，有母亲的围裙，有四十盏灯。发出来那首，只有睡觉。", "她那天夜里想了很久，想的是一件很具体的事：一首诗能不能发，是看它有没有意思，还是看它安不安全。", "答案是后者。她自己就是后者。她退过稿。", "《渡口文学》是省级文学刊物，双月刊，诗歌版常年征稿，稿酬每千字四十五元。", "孟晓那首诗，二百一十六字。", "十二月刊出样刊。编辑部给作者寄了一封挂号信，邮费两块钱。信封里是样刊和一张《作品意见反馈表》，三审三校的痕迹都在上面：一审意见，二审意见，三审意见，三次校对记录。最后一栏是空的，栏目名是“作者补充说明”。", "一审意见写着：“语言质朴，情感真实，有生活质感。”", "二审意见写着：“建议选入诗歌版。”", "三审意见只有两个字：“同意。”", "周雅琴把这张表看了三遍。她盯着“生活质感”四个字。", "孟晓在那首诗里没有什么质感。她在第三节课睡觉，在回家的路上睡觉，写完作业睡觉。她把“我不知道几点了”念出来的时候，那本样刊才 6 块 8 毛。", "编辑柯岚在争议起来之后接受了一次电话采访。她说的话很稳：编辑部收到的是自由投稿，流程是三审三校，主编签字、编辑核对、校对三遍。稿子里没有违规内容，一个字都没有。要我们道歉，等于承认三审三校是走过场。", "有人骂《渡口文学》，说这就是审稿失职。也有人说别扒孩子，她还要高考。", "骂到第三天，郑秋给学校打了电话。", "读书账号那条转发的标题她看见了：《一个高中生写出了我们所有人不敢写的东西》。底下两千三百多条评论，她翻了五十多条。有说“这才是诗”的，有说“这也叫诗”的，有说“作者是成年人吗”的，有说“别扒孩子，她还要高考”。", "有人在评论区问：这孩子是哪个学校的。", "这条底下有三十七个赞。", "郑秋在电话里跟周雅琴说：老师，我求你一件事。", "“您说。”", "“别再问她了。”郑秋的声音有点抖，“她写一首诗，你们把她架上去。现在全年级都知道她睡觉了。昨天班主任问她要不要换座位，说怕影响别的同学复习。”", "周雅琴说：我知道了。", "“老师，她从小就这样，累了就趴着。我以为她长大就好了。”", "周雅琴握着电话没说话。", "“她要是那年能考出去，现在也不至于写这个。”", "挂了电话，周雅琴坐在办公室里，面前是那张意见反馈表。最后一栏空着。", "她想的是另一件事：这孩子写了三张真的，没人要；写了一首没有的，全网都在问。", "第五天，孟晓自己打了编辑部电话。", "她跟接线的人说：我要在下一期登一条说明。", "接线的人问：什么说明。", "孟晓说：写明这首诗是什么时候写的。还有，我为什么只写了这个。", "那边说：编辑不在，我转达。", "第二天回话的是柯岚。她说：作者说明我们一般不建议，涉及个人隐私。你要是写了学校、写了班级，对你不好。", "孟晓说：不写学校。", "“那也还是个人隐私。”", "孟晓说：可以不写学校，可以不写名字。", "柯岚说：这样登出来，读者还是会猜。孟晓，你要考虑的是，这件事对你的稿子有影响。", "孟晓在电话那头停了几秒，说：我知道了。", "她挂了电话，坐在床上，把那本样刊翻来翻去。", "那天夜里，班主任在家长群里发了通知：请孟晓家长在假期给孩子安排一次心理疏导，学校会跟进。", "她把手机扣在床上，睁着眼睛躺到一点半。", "一点半，她坐起来，把样刊翻到第十七页，在《睡》底下用铅笔写了一行字，写完又用橡皮擦掉。橡皮擦过的地方起了毛。", "那一栏，她知道该写在哪一栏。可那一栏不在样刊上。", "柯岚那边后来还有一段话，是别人转给周雅琴的。那段话不长：柯岚说，她做编辑二十年，退过上千份稿。她知道什么叫好诗，也知道什么叫不能发的诗。《睡》她看了两遍，她承认那首诗是真的。她也承认，她不知道写它的人为什么只能写这个。", "她说，这就是我们没审的那一栏。", "她说这话的时候，用的是“我们”。", "十二月二十九号，下午三点，语文组教研会，会议室里坐着九个人。", "周雅琴本来没打算说。", "她准备说的是下学期的古诗教学计划。她准备了课件，前三页做完了。", "轮到自由发言，她把投影切了。", "那四张纸是她自己在学校打印店打的，一共八毛。打印店的老板一边打一边问：老师你这印什么，彩印还是黑白。", "她说不彩，黑白。", "第一张，是样刊第十七页，《睡》，孟晓。", "第二张，是《塔吊》，孟晓，2025 年 11 月。", "第三张，《围裙》，孟晓，2025 年 12 月。", "第四张，《四十盏灯》，孟晓，2026 年 3 月。", "会议室里没人说话。", "周雅琴说：前三张是我退的。", "有人抬头看她。", "“我退的时候说，太苦了；改积极点；学校不能发这种。”她说，“这三张我没发，第四张发了。”", "有人说：周老师，这也可能是巧合。", "“我审过稿。”周雅琴说，“我退稿的理由是安不安全。”", "她说：省里刊物审稿单上，有栏目叫编辑意见。他们写的是“语言质朴，情感真实，有生活质感”。我想问的是，生活质感从哪儿来。这一栏不审。", "她说：我的三张稿子里，生活质感比这首浓得多。我按不该发的退的。所以我今天说的不是刊物该不该发，是审稿单上少了一栏。", "教物理的老宋一直没说话。等她说完，他把手里的笔转了一圈，说：这种在网上三天就过去了。", "周雅琴说：三天以后，稿子还在那本刊物上。", "老宋说：稿子上没你的名字。", "周雅琴说：要的就是没我的名字。", "校长是列席的。他的脸色沉下来，没有当场说话。", "散会以后，主任在走廊上拦住她。", "“你这是干什么。”", "周雅琴说：我说了一句实话。", "“稿子上印着学校的名字。你这一讲，稿子成了问题，学校的名字也跟着成了问题。”", "“那四张稿子上都有学校的名字。”", "主任说：你今年本来有望评上区里的优秀教师。", "周雅琴说：我知道。", "主任说：你知道你还讲。", "她没回答。", "晚上八点，孟晓给她发消息。", "“老师，我下一篇不发了。”", "周雅琴回：为什么。", "“你评优没了。”孟晓说，“我一篇诗，稿费九块七。你一个评优。”", "周雅琴看着屏幕，手指放在键盘上很久。", "她打字：不是稿费的事。", "删掉。", "她打字：你先别管我。", "删掉。", "她最后发出去的是：你写的那三张，我也想看。", "孟晓很久没有回。快十一点的时候，回了一条：", "“老师，别说了。”", "“我没说。”", "“学校在传。”孟晓说，“说你为了我，把稿子说成有问题。”", "周雅琴说：他们要传就传。", "“那我的名字就上去了。”", "周雅琴把手机扣在桌上。她想的是：上去了也挺好。可是这句话她没说。她知道孟晓不要这个。", "她只回了一句：睡吧。", "一月，期末考核的公示名单下来了。教导处门口贴了三张 A4 纸，第一张是“本学期区级优秀教师推荐名单”，六个名字，周雅琴不在其中。她的名字原本在第二个，腊月底主任问她“还报不报”，她说报。主任说那她报上去。她说报。", "那张公示纸贴出来以后，她在办公室站了两分钟，然后回自己的位置改作业。", "改到一半，她把红笔换了一支。", "一月五号，稿酬到了。邮政汇款单，九块七毛二。孟晓拿着身份证去取的，窗口的人低头看单子，说：这么点也要取啊。", "她说：要取。", "她把九块钱和七毛两张钱钞夹在一本练习册里。那本练习册是她的语文作业本，最后一页是空白的。", "那天在学校，她同桌问她：老师是不是因为你被骂了。", "孟晓说：没有。", "“我听说是。”", "孟晓把练习册翻开，给她看夹在里面的那两张钱钞，说：这是稿费。", "同桌看了半天，说：就这些？", "孟晓说：就这些。", "她说完，把练习册合上。那句“就这些”她后来想了很久。她想的是：九块七和一条命，账算不出。", "一月八号，晚自习后，孟晓在办公室门口等她。她手里拿着样刊和一张折过两次的纸。", "“老师你看这个。”", "是那张作品意见反馈表。最后一栏，“作者补充说明”，还是空的。她从铅笔盒里拿出铅笔，在那一栏里写了一行字：", "“这 216 个字是我 0:20 到 0:50 写的。他们说写得有生活质感。可我写的是我没时间生活。”", "周雅琴看着 0:20 那个数。她把纸放在桌上，用手掌压平。", "“后来呢。”她问。", "孟晓从书包里拿出那张折了四折的纸，展开。", "上面是新的字。写的是补课班的灯，最后一排那个抠桌角的人，后来在放学的时候把桌子擦了一遍。", "“你什么时候写的。”", "“这周三。”孟晓说，“还是 0:20 到 0:50。”", "周雅琴把纸接过来。她想说的是：那你别投了，别发在这种地方。但她没说。", "她说：这回别改积极的了。", "孟晓把纸收回去，折成四折，放进书包。走到门口，她回头说了一句：“老师，你那一栏填了吗。”", "周雅琴说：哪一栏。", "“你那张表上。”孟晓说，“审稿单上少的那个栏。”", "周雅琴没答。", "她把那张反馈表夹进备课本，又把样刊夹进去。夹到最后一页的时候，她想起一件事：这张表寄给她的时候，最后一栏是空的，孟晓的那张也是空的。两张表上，同一个栏目，同一格空白。", "她合上课本，关了办公室的灯。", "楼道里一节一节地暗下去。", "——如果审稿单上多一栏：写这篇的人，昨晚睡了几个小时。这一栏，你会填吗？"]}]};
+const L = {"cover_label": "扉页与作品简介", "unit": "字", "by": "作者：", "meta_sep": " | 全书约 ", "intro_title": "作品概念与梗概", "prev": "← 上一章", "next": "下一章 →", "start": "开始阅读第一章 →", "ch_prefix": "第 ", "ch_mid": " 章 | ", "theme_dark": "☀️ 亮色模式", "theme_light": "🌓 暗色模式"};
+let currentIndex = -1; // -1 = title page / synopsis
+let fontSize = 17;
+
+function renderSidebar() {
+    const list = document.getElementById("chapterList");
+    list.innerHTML = `<li class="chapter-item ${currentIndex === -1 ? 'active' : ''}" onclick="goToChapter(-1)">
+        <span>📖 ${L.cover_label}</span>
+    </li>`;
+    book.chapters.forEach((ch, idx) => {
+        const li = document.createElement("li");
+        li.className = "chapter-item" + (currentIndex === idx ? " active" : "");
+        li.innerHTML = `<span>${ch.title}</span><span class="ch-words">${ch.words}${L.unit}</span>`;
+        li.onclick = () => goToChapter(idx);
+        list.appendChild(li);
+    });
+}
+
+function renderContent() {
+    const wrapper = document.getElementById("articleWrapper");
+    const label = document.getElementById("currentChLabel");
+    if (currentIndex === -1) {
+        label.innerText = L.cover_label;
+        wrapper.innerHTML = `
+            <div class="article-header">
+                <h1>${book.title}</h1>
+                <div class="article-meta">${L.by}${book.author}${L.meta_sep}${book.total_words.toLocaleString()}${L.unit}</div>
+            </div>
+            <div class="intro-box">
+                <h3 style="margin-bottom:12px;color:var(--accent);">${L.intro_title}</h3>
+                <div style="white-space: pre-wrap; line-height:1.75;">${book.description}</div>
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn" disabled>${L.prev}</button>
+                <button class="nav-btn" onclick="goToChapter(0)">${L.start}</button>
+            </div>
+        `;
+    } else {
+        const ch = book.chapters[currentIndex];
+        label.innerText = ch.title;
+        const pTags = ch.paragraphs.map(p => `<p style="font-size: ${fontSize}px;">${p}</p>`).join("");
+        wrapper.innerHTML = `
+            <div class="article-header">
+                <h1>${ch.title}</h1>
+                <div class="article-meta">${L.ch_prefix}${ch.index}${L.ch_mid}${ch.words}${L.unit}</div>
+            </div>
+            <div class="article-body">
+                ${pTags}
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="goToChapter(currentIndex - 1)">${L.prev}</button>
+                <button class="nav-btn" onclick="goToChapter(currentIndex + 1)" ${currentIndex >= book.chapters.length - 1 ? 'disabled' : ''}>${L.next}</button>
+            </div>
+        `;
+    }
+    document.getElementById("content-container").scrollTop = 0;
+}
+
+function goToChapter(idx) {
+    if (idx < -1 || idx >= book.chapters.length) return;
+    currentIndex = idx;
+    renderSidebar();
+    renderContent();
+}
+
+function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme");
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    document.getElementById("themeBtn").innerText = next === "dark" ? L.theme_dark : L.theme_light;
+}
+
+function changeFontSize(delta) {
+    fontSize = Math.max(14, Math.min(26, fontSize + delta));
+    const paras = document.querySelectorAll(".article-body p");
+    paras.forEach(p => p.style.fontSize = fontSize + "px");
+}
+
+renderSidebar();
+renderContent();
+</script>
+</body>
+</html>
