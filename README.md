@@ -27,6 +27,7 @@
   - **HTML 沉浸式离线阅读器**：单文件离线网页，亮暗主题切换、字号缩放、侧栏目录与阅读进度；
   - **规范排版 TXT**：全角段首缩进与标准分隔。
   - **微信公众号发布稿（`--format wechat`）**：行内样式排版、粘贴即用的连载 HTML + 全本合集 + 发布指南（原创声明、AI 声明、发布节奏），产物落 `dist_wechat/`。
+  - **多册合集（`pipeline/export_bundle.py`）**：把多本已完结书合成一本 EPUB（封面 → 各册卷首 → 各章，两级目录），供系列打包售卖。
   - 导出自动剥离审校锚点（W/C 编号、日常细节清单、条目标题标签）产出**出版净稿**，章节与成书保留标记供审校与 `audit` 溯源。
 - 🌏 **双语发行（`translate`）**：先生成中英术语表（人名/地名/机构/称谓统一），再逐章译为出版级英文；`export --lang en` 输出英文版三格式。
 - 🚀 **一键发行（`release`）**：打包 ASCII 附件（GitHub 资产名不支持中文）、自动生成双语发行说明、创建/更新 GitHub Release，版本号自动递增。
@@ -58,6 +59,7 @@ TXTPush/
 │   ├── llm.py                 # 生产级 OpenAI 兼容客户端（流式保活、用量追踪、截断扩充）
 │   ├── kb.py                  # 知识库均衡预算加载、形态与题材模块挂载、检索与局部动态 RAG
 │   ├── export.py              # 纯标准库 EPUB 3.0 / 单文件 HTML 阅读器 / 规范 TXT 导出
+│   ├── export_bundle.py       # 多册合集 EPUB（封面→卷首→章，两级目录，剥离审校锚点）
 │   ├── analytics.py           # 小说全景统计、对白占比、篇幅分布、角色聚光灯
 │   ├── audit.py               # 设定 W/C 规则与大纲伏笔闭环审计
 │   ├── translate.py           # 中文 → 英文双语支线（术语表 + 逐章翻译）
@@ -203,6 +205,18 @@ python pipeline/run.py export 长夜将尽 --format epub
 python pipeline/run.py export 长夜将尽 --keep-anchors   # 保留审校锚点（默认剥离为净稿）
 python pipeline/run.py export 长夜将尽 --format wechat  # 公众号发布稿（dist_wechat/：连载 HTML + 全本合集 + 发布指南）
 ```
+
+### 双册合集导出（`export_bundle.py`）
+
+把两本（或多本）已完结的书合成**一本**电子书：封面 → 各册卷首 → 各章，目录按「册 → 章」两级嵌套（EPUB3 nav 与 EPUB2 NCX 同步），并剥离 W/C 设定锚点。
+
+```
+python pipeline/export_bundle.py --books 36_定盘星 37_提前量 \
+  --out "projects/36_定盘星/dist/定盘星·提前量·双册合集.epub" \
+  --title "定盘星 · 提前量" --subtitle "双册合集"
+```
+
+同时输出一份合集 TXT 供通读校订；`--no-txt` 可关闭，`--author` 可统一作者名。适用于"前传＋续篇"系列打包成单册售卖或连载赠品。
 
 ### 双语发行（`translate` + `export --lang en`）
 
